@@ -42,13 +42,11 @@ void main() {
         texel.g * (1. - (abs(sin(get_noise * 1.8) ) * .55)),
         texel.b * (1. - (abs(sin(get_noise * 2.6) ) * .45))
     );
-    vec3 step_vec = distorted.rgb;
-    // step_vec.r *= .55;
-    // step_vec.b *= .33;
+  
     vec4 outsideColor = mix(
         vec4(distorted, 0.55),
         vec4(texel.rgb , 0.55), 
-        step(0.15,  1.- length(step_vec ))
+        step(0.5,  1. - get_noise)
     );
 
     finalColor = outsideColor;

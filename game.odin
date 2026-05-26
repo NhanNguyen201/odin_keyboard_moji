@@ -61,8 +61,8 @@ button_count_update:: proc(counter : ^Button_count, game_keyboard: ^map[rl.Keybo
             timer = {max_time = 0.5, current = 0.5},
             sprite_count = 1,
             size = {50, 50},
-            vel = {(rand.float32() - rand.float32()) * 20, -50},
-            position = {200 + rand.float32() * 100, 100},
+            vel = {(rand.float32() - rand.float32()) * 80, -50},
+            position = {300 + rand.float32() * 50, 100},
             is_blur = true,
             color = rand.choice(Keypress_color)
         })
