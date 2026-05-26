@@ -4,7 +4,7 @@ import rl "vendor:raylib"
 import "core:math/rand"
 
 COUNTER_MAX_TIME: f32: 15.
-
+EMOTION_TIMER_MAX: f32: 2
 Timer :: struct {
     max_time: f32,
     current : f32
@@ -21,6 +21,12 @@ Emotions:: enum {
     CRY
 }
 
+Emotion_manager :: struct {
+    timer: Timer,
+    emotion: Emotions,
+    happiness: f32
+}
+
 GameState :: struct {
     game_time: f32,
     atlas: rl.Texture2D,
@@ -29,7 +35,7 @@ GameState :: struct {
     particle_systems: Particles_systems,
     keybuttons: map[rl.KeyboardKey] Keybutton,
     shader_manager: Shader_manager,
-    emotion: Emotions
+    emotion_manager: Emotion_manager
 }
 
 
@@ -46,16 +52,19 @@ game_update :: proc(game: ^GameState) {
         &game.game_time,
         rl.ShaderUniformDataType.FLOAT
     )
-    emotion_update(game)
-    button_count_update(&game.button_count, &game.keybuttons, &game.particle_systems, dt)
+    emotion_update(&game.emotion_manager, dt)
+    button_count_update(&game.button_count, &game.keybuttons, &game.emotion_manager, &game.particle_systems, dt)
     particles_systems_update(&game.particle_systems, dt)
 }
 
-button_count_update:: proc(counter : ^Button_count, game_keyboard: ^map[rl.KeyboardKey] Keybutton, particle_systems: ^Particles_systems, dt: f32) {
+button_count_update:: proc(counter : ^Button_count, game_keyboard: ^map[rl.KeyboardKey] Keybutton, emotion_manager: ^Emotion_manager,particle_systems: ^Particles_systems, dt: f32) {
     get_pressed := rl.GetKeyPressed()
     
     if get_pressed != .KEY_NULL {
         counter.count += 1
+        emotion_manager.timer.current = emotion_manager.timer.max_time
+        emotion_manager.happiness = min(100, emotion_manager.happiness + 1)
+
         add_particle(particle_systems, {
             sprite_source = get_sprite_source_rect(SPRITE_MAP[KEY_PRESS_PARTICLE_SPRITE]),
             timer = {max_time = 0.5, current = 0.5},
@@ -87,18 +96,27 @@ button_count_update:: proc(counter : ^Button_count, game_keyboard: ^map[rl.Keybo
 }
 
 game_draw:: proc(game: ^GameState) {
-    emotion_draw(game.atlas, game.emotion)
+    emotion_draw(game.atlas,  game.emotion_manager.emotion)
     keyboard_draw(game.atlas, game.font, game.keybuttons)
     particles_systems_draw(game.atlas, game.particle_systems)
 }
 
-emotion_update :: proc(game: ^GameState) {
-    if game.button_count.count < 10 {
-        game.emotion = .CRY
-    } else if game.button_count.count >= 10 && game.button_count.count < 20 {
-        game.emotion = .SAD
+emotion_update :: proc(emo_manager: ^Emotion_manager, dt: f32) {
+    if emo_manager.happiness > 0 {
+        if emo_manager.timer.current > 0 {
+            emo_manager.timer.current -= dt
+        } else {
+            emo_manager.happiness = max(0, emo_manager.happiness - 5)
+            emo_manager.timer.current = emo_manager.timer.max_time
+        }
+    }
+
+    if emo_manager.happiness < 30 {
+        emo_manager.emotion = .CRY
+    } else if emo_manager.happiness >= 30 && emo_manager.happiness < 50 {
+        emo_manager.emotion = .SAD
     } else {
-        game.emotion = .HAPPY
+        emo_manager.emotion = .HAPPY
     }
 }
 

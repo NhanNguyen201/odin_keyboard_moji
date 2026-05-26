@@ -19,6 +19,7 @@ main :: proc () {
     game : GameState
     game.button_count.timer.max_time = COUNTER_MAX_TIME
     game.keybuttons = Keybuttons
+    game.emotion_manager.timer.max_time = EMOTION_TIMER_MAX
     game.shader_manager.shader = rl.LoadShader("", "shader/shader.frag")
     game.shader_manager.shader_args.target = rl.LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT)
     shader_loccations := get_shader_locs(game.shader_manager.shader)
